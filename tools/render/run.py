@@ -2307,7 +2307,7 @@ class Run:
         return dict(idle=int(found[1]), use=int(found[2]), dimmed=found[3] == '1',
                     page=int(re.search(r'navigation page=(\d+)', nav)[1]))
 
-    async def standby_round(self):
+    async def standby_round(self, grid):
         """Wake and Sleep for Home Assistant automations (docs/SETTINGS.md), on the real firmware: Sleep dims now and holds
         whatever turns Auto standby off; Wake lights a dimmed screen and only restarts the standby time of a lit one, and
         is no touch, so it never holds up Back to page 1; a tap on the dimmed glass and Wake take the same way out; Sleep
@@ -2424,7 +2424,49 @@ class Run:
             await asyncio.sleep(0.2)
         if states.get(dimmed.key) != 10:
             failed(f'the standby brightness the screen pulled down to 10 reached Home Assistant as {states.get(dimmed.key)}')
+        await self.wake_full_toggle(grid)
         return 'standby round'
+
+    async def wake_full_toggle(self, grid):
+        """A full-page switch never fires on the tap that wakes the screen; the next tap fires once (wake_tap)."""
+        from core import state_message
+        calls = []
+        self.client.subscribe_service_calls(calls.append)
+        states = {'switch.entrance': {'state': 'off', 'attributes': {'friendly_name': 'Entrance'}}}
+        record = send_layout.migrate_legacy(dict(title='Wake', tiles=[
+            {'entity': 'switch.entrance', 'name': 'Entrance', 'slot': 0, 'options': {'size': 'full'}}]), grid)
+        tiles = send_layout.compile_tiles(record['layout'], grid)
+        values = [state_message(index, tile, states, {}) for index, tile in enumerate(tiles)]
+        region = dict(keepalive=120, clock_24h=True, numbers='point', group_min=1, percent_space=False)
+        bars = [[{'k': 'clock'}] for _ in record['layout']['pages']]
+        await self.sender.synchronize(self.inbox.object_id, record, region, values, bars)
+        await self.call('render_page', page=0)
+        await self.page_done(0)
+        spot = (await self.slots())['switch.entrance']
+        await self.call('render_standby', enter=1)
+        await asyncio.sleep(0.6)
+        if not (await self.standby_state())['dimmed']:
+            raise RuntimeError('wake: the full-page switch did not enter standby')
+        since = len(calls)
+        await self.tap(*spot)
+        await asyncio.sleep(0.8)
+        actions = [c for c in calls[since:] if c.service.startswith('switch.')]
+        if actions:
+            self.failures.append(f'wake: the waking tap fired a full-page switch: {[c.service for c in actions]}')
+        if (await self.standby_state())['dimmed']:
+            self.failures.append('wake: the full-page switch tap did not wake the screen')
+        since = len(calls)
+        await self.tap(*spot)
+        end = time.monotonic() + 8
+        while time.monotonic() < end:
+            actions = [c for c in calls[since:] if c.service.startswith('switch.')]
+            if actions:
+                break
+            await asyncio.sleep(0.05)
+        if len(actions) != 1 or dict(actions[0].data) != {'entity_id': 'switch.entrance'}:
+            self.failures.append(f'wake: the tap on the lit full-page switch did not fire once: {[c.service for c in actions]}')
+        else:
+            self.client.send_homeassistant_action_response(actions[0].call_id, True, '', b'')
 
     async def alert_life_round(self):
         """An alert's life on the real firmware (alert_life.h; tests/test_alert_life.cpp runs every rule of it): each ending
@@ -6674,7 +6716,7 @@ class Run:
         if self.only == 'plugin':
             return 1, await self.plugin_round(grid)
         if self.only == 'standby':
-            return 1, await self.standby_round()
+            return 1, await self.standby_round(grid)
         if self.only == 'paper':
             return pages, await self.look_book(pages)
         if self.only == 'settings':

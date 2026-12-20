@@ -84,11 +84,11 @@ describe("the bar's geometry", () => {
     expect(itemKey({ type: "entity", entity: "a", show: "active" })).not.toBe(itemKey({ type: "entity", entity: "a" }));
   });
   it("takes a board's own fonts and margin where the add-on gives them (boards.json)", () => {
-    // The Waveshare 7B sets its home key to 26 by hand: its mark is 18, not the 24 its density would give.
-    const shape = { width: 1024, dpi: 170, look: "standard", fonts: { headline: 27, sublabel_big: 21, icon_mini: 26, icon_home: 26 }, spacing: { margin: 16 } };
-    expect(barMetricsFor(shape)).toMatchObject({ width: 992, name: 27, text: 21, icon: 26, inset: 16, mark: 18 });
-    // A half rounds to the even neighbour, as ESPHome's substitutions round.
-    expect(barMetricsFor({ ...shape, fonts: { icon_home: 12 } }).mark).toBe(8);
-    expect(barMetricsFor({ width: 480, dpi: 170, look: "standard" })).toMatchObject({ name: 27, inset: 16, mark: 24 });
+    // The Waveshare 7B sets its home key to 26 by hand: the lockup is 146 x 18, not a square mark.
+    const shape = { width: 1024, dpi: 170, look: "standard", fonts: { headline: 27, sublabel_big: 21, icon_mini: 26, icon_home: 26, home_w: 146 }, spacing: { margin: 16 } };
+    expect(barMetricsFor(shape)).toMatchObject({ width: 992, name: 27, text: 21, icon: 26, inset: 16, mark: 146 });
+    // A stored shape without the new width still follows the asset's aspect ratio, with half rounded to even.
+    expect(barMetricsFor({ ...shape, fonts: { icon_home: 12 } }).mark).toBe(69);
+    expect(barMetricsFor({ width: 480, dpi: 170, look: "standard" })).toMatchObject({ name: 27, inset: 16, mark: 154 });
   });
 });

@@ -83,7 +83,7 @@ def generate(profile):
     for font in fonts:
         for part in [font] + font.get('extras', []):  # the hearts come from a font of their own (firmware 0.36.0+)
             part['file'] = str(folder / part['file'])
-    # The core's pictures (the Tessera mark on the start screen and as the home key) through ESPHome's own image
+    # The core's pictures (the Tessera mark on the start screen and the GoodLifeCrew lockup as the home key) through ESPHome's own image
     # conversion, like the fonts.
     images = copy.deepcopy(board.images)
     for image in images:

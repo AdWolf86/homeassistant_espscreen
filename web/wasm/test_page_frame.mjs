@@ -101,6 +101,23 @@ for (const [entity, slot] of [['scene.b', 1], ['script.e', 3], ['button.f', 4]])
   assert.equal(run(0) + run(0), 1, `${entity}: two taps 450 ms apart run it once`);
 }
 
+// The GoodLifeCrew home lockup: its real width and height, centred above the tile area, with the title beside it.
+{
+  const branded = await screen();
+  configure(connection(branded.m), 'Home', 1, TILES.slice(0, 5), undefined, true);
+  branded.tick();
+  const page = branded.layout();
+  const image = page.objects.find((o) => o.type === 'image' && o.card < 0);
+  assert.ok(image, 'the GoodLifeCrew lockup is drawn when the page offers Home');
+  assert.equal(image.x1, MARGIN, 'the lockup starts at the bar margin');
+  assert.ok(Math.abs(image.x2 - image.x1 + 1 - boards.waveshare43.fonts.home_w) <= 1, 'the lockup has the look width within raster rounding');
+  assert.ok(Math.abs(image.y2 - image.y1 + 1 - boards.waveshare43.fonts.home_h) <= 1, 'the lockup has the look height within raster rounding');
+  const first = page.objects.find((o) => o.id === page.cards[0].object);
+  assert.ok(image.y2 < first.y1, 'the lockup never reaches the tile area');
+  const title = page.objects.find((o) => o.card < 0 && o.text === 'Home');
+  assert.ok(title.x1 > image.x2, 'the page title stands beside, not under, the lockup');
+}
+
 // One page: no page bar.
 {
   const one = await screen();

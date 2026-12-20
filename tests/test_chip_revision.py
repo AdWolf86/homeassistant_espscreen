@@ -20,8 +20,8 @@ import core  # noqa: E402
 import yaml  # noqa: E402
 from firmware import Firmware, LenientLoader  # noqa: E402
 
-PROFILE = ('substitutions:\n  DEVICE_NAME: "hall"\n\nesphome:\n  name: "hall"\n\npackages:\n  display:\n'
-           '    url: https://github.com/MaxGramser/homeassistant_espscreen\n    ref: main\n'
+PROFILE = (f'substitutions:\n  DEVICE_NAME: "hall"\n\nesphome:\n  name: "hall"\n\npackages:\n  display:\n'
+           f'    url: {core.REPO}\n    ref: {core.REF}\n'
            '    files: [packages/jc4880p443.yaml]\n    refresh: 0s\n  local_overrides: !include hall.local.yaml\n')
 
 

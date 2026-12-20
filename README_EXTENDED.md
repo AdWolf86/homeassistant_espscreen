@@ -33,7 +33,7 @@ on the screen itself, and how updates work.
   holds; the editor shows how full it is ([TILE_MEMORY.md](docs/TILE_MEMORY.md)): six cells a page on a CYD, a 4-inch Guition or the
   [experimental Waveshare 4B](docs/WAVESHARE4B.md), the [experimental Waveshare 4 V4.0](docs/WAVESHARE4V4.md), the [SenseCAP Indicator](docs/SENSECAP_INDICATOR.md) and the [experimental Waveshare P4](docs/WAVESHAREP4.md) (48 tiles), nine on the
   [M5Stack Tab5](docs/TAB5.md), the Waveshare 4.3-inch, the [experimental Waveshare 4.3C](docs/WAVESHARE43C.md), the [Waveshare 5-inch](docs/WAVESHARE5.md), the [Guition 4.3-inch](docs/JC4880P443.md) and the [experimental Guition 5-inch](docs/JC8048W550.md), twenty-five on the 10.1-inch Guition, the [experimental CrowPanel 10.1-inch](docs/CROWPANEL101.md) and the [experimental Waveshare 10.1-inch, with either chip revision](docs/WAVESHARE101.md), sixteen on the
-  [experimental Waveshare 7-inch](docs/WAVESHARE7.md), the [experimental Waveshare 7B](docs/WAVESHARE7B.md), the [experimental Waveshare P4 7B](docs/WAVESHAREP47B.md), the [experimental Waveshare P4 7-inch](docs/WAVESHAREP47.md) and the [experimental Sunton 7-inch](docs/SUNTON8048S070.md), and four on the [Waveshare 3.5-inch](docs/WAVESHARE35.md), the [experimental Freenove 4-inch](docs/FREENOVEFNK0104S.md) and the [experimental WT32-SC01 Plus](docs/WT32SC01PLUS.md) (32), lying down, where each starts (the Grid button gives
+  [experimental Waveshare 7-inch](docs/WAVESHARE7.md), the [experimental Waveshare 7B](docs/WAVESHARE7B.md), the [experimental Waveshare P4 7B](docs/WAVESHAREP47B.md), the [experimental Waveshare P4 7-inch](docs/WAVESHAREP47.md), the [experimental Sunton 7-inch](docs/SUNTON8048S070.md) and the [experimental CrowPanel Advance 7-inch](docs/CROWPANEL7.md), and four on the [Waveshare 3.5-inch](docs/WAVESHARE35.md), the [experimental Freenove 4-inch](docs/FREENOVEFNK0104S.md) and the [experimental WT32-SC01 Plus](docs/WT32SC01PLUS.md) (32), lying down, where each starts (the Grid button gives
   a screen another, below). A page need not be full: every screen has eight pages from firmware 0.18.0, where
   a bigger grid had fewer before (three on the 10.1-inch Guition, then five by four). Firmware 0.2.62+; twenty tiles before.
   Search by entity, device, or room, and drag to reorder. A whole page moves the same way: drag it by its
@@ -296,7 +296,7 @@ on the screen itself, and how updates work.
   night hours, **Dark mode** (firmware 0.2.54+), 24- or 12-hour clock, back to page 1 by itself
   and on standby, optional swiping between pages, **Page buttons** (firmware 0.2.69+): switched
   off, the bar under the tiles goes and the tiles take its room, and **Show home button**
-  (firmware 0.2.100+): the Tessera logo at the far left of the top bar (a house before firmware 0.10.0) that takes the screen back to page 1. Change them in Tessera, where
+  (firmware 0.2.100+): the GoodLifeCrew lockup at the far left of the top bar (a house before firmware 0.10.0) that takes the screen back to page 1. Change them in Tessera, where
   they apply at once, or on the screen itself. With firmware 0.2.49+ the screen keeps them, and every one of them is also an
   entity in Home Assistant, so an automation can switch **Night mode** or **Auto standby**
   (firmware 0.2.41+), for example to keep a screen on while someone is home, turn **Dark mode**

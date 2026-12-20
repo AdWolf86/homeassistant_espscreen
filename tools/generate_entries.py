@@ -24,7 +24,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import profiles  # noqa: E402
 
 ROOT = profiles.ROOT
-REPO = 'https://github.com/MaxGramser/homeassistant_espscreen'
+# The repository a screen of this checkout builds from, and its branch: this fork publishes on dev, which Home
+# Assistant installs with the documented `#dev` URL form. The app's own release facts stay upstream.
+REPO = 'https://github.com/AdWolf86/homeassistant_espscreen'
+RAW = REPO.replace('https://github.com/', 'https://raw.githubusercontent.com/')
+REF = 'dev'
 
 
 def components(board):
@@ -53,10 +57,10 @@ def package_entry(board):
 # of that lives here. The screen is two packages: core.yaml, which every board shares, and boards/{file} with this
 # board's hardware and sizes (docs/PROFILES.md). checkout/{board}.yaml builds the same two from a checkout.
 substitutions:
-  # The branch the components and the fonts come from: main, or dev for a screen of the app's dev channel, which
-  # writes GITHUB_REF into the screen's own YAML next to the `ref:` of this package (docs/RELEASING.md, "Testing dev").
-  GITHUB_REF: "main"
-  FONT_DIR: "https://raw.githubusercontent.com/MaxGramser/homeassistant_espscreen/${{GITHUB_REF}}/fonts"
+  # The branch the components and the fonts come from: this fork's dev, or the branch the screen's own YAML names
+  # next to the `ref:` of this package (docs/RELEASING.md, "Testing dev").
+  GITHUB_REF: "{REF}"
+  FONT_DIR: "{RAW}/${{GITHUB_REF}}/fonts"
 
 packages:
   core: !include core.yaml

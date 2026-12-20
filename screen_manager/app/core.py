@@ -118,16 +118,21 @@ FULL_PAGE_MIN_FIRMWARE = (0, 2, 62)
 # Twenty tiles from firmware 0.2.7, ten before.
 TWENTY_TILES_MIN_FIRMWARE = (0, 2, 7)
 FIRST_MAX_TILES = 10
-REPO = 'https://github.com/MaxGramser/homeassistant_espscreen'
+# This checkout's repository, where its screens build their packages and components from.
+REPO = 'https://github.com/AdWolf86/homeassistant_espscreen'
+# The project's upstream repository, which keeps the release assets: ESP-IDF constraints and build caches are read
+# there, since a fork has no releases of its own.
+UPSTREAM_REPO = 'https://github.com/MaxGramser/homeassistant_espscreen'
 # The branch a screen's YAML builds its board package from. Which boards there are is boards.json's (BOARD_KEYS).
-REF = 'main'
-# The app's channel (docs/RELEASING.md, "Testing dev"): the branch of this repository the app was added from. The
-# Supervisor names an app `<hash>_<slug>`, the hash being the first eight characters of the sha1 of the repository URL
-# as it was added, in lower case (supervisor/store/utils.py, get_hash_from_repository). So the URL with `#dev` is
+# This fork publishes its work on dev, the branch Home Assistant installs with the documented `#dev` URL form.
+REF = 'dev'
+# The app's channel (docs/RELEASING.md, "Testing dev"): the branch of the upstream repository the app was added from.
+# The Supervisor names an app `<hash>_<slug>`, the hash being the first eight characters of the sha1 of the repository
+# URL as it was added, in lower case (supervisor/store/utils.py, get_hash_from_repository). So the URL with `#dev` is
 # another app, with data of its own, and its screens build from dev. Any other hash (a local copy, a fork, another
-# spelling of the URL) has no channel: new screens build from main, existing ones keep the `ref:` they have. Without a
-# Supervisor (Docker, docs/DOCKER.md) SCREEN_CHANNEL names it, which the image GitHub builds from dev carries
-# (.github/workflows/docker.yml); unset, there is none.
+# spelling of the URL) has no channel: new screens build from REF, which this fork sets to dev, and existing ones keep
+# the `ref:` they have. Without a Supervisor (Docker, docs/DOCKER.md) SCREEN_CHANNEL names it, which the image GitHub
+# builds from dev carries (.github/workflows/docker.yml); unset, there is none.
 CHANNELS = {'ec8ae0ed': 'main', 'fa6a7b50': 'dev'}
 CHANNEL = None
 
@@ -177,10 +182,15 @@ def release_ref():
 
 def ref():
     """What a screen of this app builds from: the tag of this app's own release for the stable app, dev for the dev
-    channel, else main."""
+    channel, else REF (dev in this fork)."""
     if CHANNEL == 'main' and release_ref():
         return release_ref()
     return CHANNEL or REF
+
+
+def our_repository(url):
+    """Whether a package URL is a Tessera checkout this app manages: this fork or the upstream it came from."""
+    return any(repo in str(url or '') for repo in (REPO, UPSTREAM_REPO))
 
 def our_ref(value):
     """A `ref:` the app may move: main, dev or one of its own release tags. A tag, a commit, a branch or a fork the

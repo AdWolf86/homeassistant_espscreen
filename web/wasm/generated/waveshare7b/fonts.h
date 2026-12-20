@@ -61,9 +61,9 @@ static font::Font font_large_setpoint(font_glyph_id_19, 15, 90, 113, 24, 51, 68,
 static const lv_font_t *large_setpoint = font_large_setpoint.get_lv_font();
 static lv_image_dsc_t dsc_tessera_mark = {{.magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565A8, .w = 50, .h = 50, .stride = 100}, 5000, PACKED(1434984)};
 static const lv_image_dsc_t *tessera_mark = &dsc_tessera_mark;
-static lv_image_dsc_t dsc_tessera_mark_bar = {{.magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565A8, .w = 18, .h = 18, .stride = 36}, 648, PACKED(1442484)};
-static const lv_image_dsc_t *tessera_mark_bar = &dsc_tessera_mark_bar;
-static const size_t font_pack_size = 1443456;
+static lv_image_dsc_t dsc_glc_header_mark = {{.magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565A8, .w = 145, .h = 18, .stride = 290}, 5220, PACKED(1442484)};
+static const lv_image_dsc_t *glc_header_mark = &dsc_glc_header_mark;
+static const size_t font_pack_size = 1450314;
 static void take_fonts(const uint8_t *pack) {
   for (auto &glyph : font_glyph_id) glyph.data = pack + reinterpret_cast<uintptr_t>(glyph.data);
   for (auto &glyph : font_glyph_id_2) glyph.data = pack + reinterpret_cast<uintptr_t>(glyph.data);
@@ -85,5 +85,5 @@ static void take_fonts(const uint8_t *pack) {
   for (auto &glyph : font_glyph_id_18) glyph.data = pack + reinterpret_cast<uintptr_t>(glyph.data);
   for (auto &glyph : font_glyph_id_19) glyph.data = pack + reinterpret_cast<uintptr_t>(glyph.data);
   dsc_tessera_mark.data = pack + reinterpret_cast<uintptr_t>(dsc_tessera_mark.data);
-  dsc_tessera_mark_bar.data = pack + reinterpret_cast<uintptr_t>(dsc_tessera_mark_bar.data);
+  dsc_glc_header_mark.data = pack + reinterpret_cast<uintptr_t>(dsc_glc_header_mark.data);
 }

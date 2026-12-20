@@ -236,9 +236,12 @@ def shapes():
                                                                    ('icon_mini', 'FONT_ICON_MINI_SIZE'),
                                                                    # A tile's name, and a section's title.
                                                                    ('label', 'FONT_LABEL_SIZE'),
-                                                                   # The top bar's page title and home key.
+                                                                   # The top bar's page title, its home key's font size,
+                                                                   # and the GoodLifeCrew image's actual width and height.
                                                                    ('headline', 'FONT_HEADLINE_SIZE'),
                                                                    ('icon_home', 'FONT_ICON_HOME_SIZE'),
+                                                                   ('home_w', 'HEADER_HOME_MARK_W'),
+                                                                   ('home_h', 'HEADER_HOME_MARK_H'),
                                                                    # A Big number card: its icon, and the digits a
                                                                    # tall cell gives its number (app 0.4.74).
                                                                    ('watch_icon', 'FONT_WATCH_ICON_SIZE'),

@@ -18,7 +18,7 @@ const TILES = [
   { entity: 'screen.settings', name: '', state: 'ok', slot: 8, o: {}, a: {} },
 ];
 
-async function screen(inks, { dark = false } = {}) {
+async function screen(inks, { dark = false, home = false } = {}) {
   const m = await createFirmware();
   assert.equal(m._preview_inks(inks), 1, 'the inks are taken before the preview starts');
   assert.equal(m._preview_init(W, H, DPI, 4, 4), 1);
@@ -29,7 +29,7 @@ async function screen(inks, { dark = false } = {}) {
   const layout = () => JSON.parse(m.ccall('preview_layout', 'string', [], []));
   const press = (o) => { tick(10); const x = (o.x1 + o.x2) / 2, y = (o.y1 + o.y2) / 2; m._preview_touch(x, y, 1); tick(2); m._preview_touch(x, y, 0); tick(20); };
   if (dark) m._preview_dark(1);
-  configure(connection(m), 'Paper', 1, TILES);
+  configure(connection(m), 'Paper', 1, TILES, undefined, home);
   tick(20);
   return { m, tick, frame, layout, press };
 }
@@ -54,8 +54,9 @@ assert.ok(differ(litFirst, lit.frame()) > 0, 'on a glass that is lit the long na
 // Two inks: every pixel is black or white, the page is the paper's, and nothing moves by itself.
 for (const dark of [false, true]) {
   const look = dark ? 'Dark mode' : 'the light look';
-  const paper = await screen(2, { dark });
+  const paper = await screen(2, { dark, home: true });
   const first = paper.frame();
+  assert.ok(paper.layout().objects.some((o) => o.type === 'image' && o.card < 0), `${look}: the GoodLifeCrew lockup prints`);
   const { greys, coloured } = tones(first);
   assert.equal(coloured, 0, `${look}: a glass of two inks shows no colour`);
   assert.deepEqual([...greys].sort((a, b) => a - b), [0, 255], `${look}: black and white, nothing between`);
@@ -79,8 +80,9 @@ assert.equal(tones(paper.frame()).coloured, 0, 'the settings page is printed in 
 // lies between the paper and the ink prints as one of the two greys between, not as a raster.
 for (const dark of [false, true]) {
   const look = dark ? 'Dark mode' : 'the light look';
-  const paper = await screen(4, { dark });
+  const paper = await screen(4, { dark, home: true });
   const first = paper.frame();
+  assert.ok(paper.layout().objects.some((o) => o.type === 'image' && o.card < 0), `${look}: the GoodLifeCrew lockup prints in four inks`);
   const four = tones(first);
   assert.equal(four.coloured, 0, `${look}: a glass of four inks shows no colour`);
   const greys = [...four.greys].sort((a, b) => a - b);

@@ -34,7 +34,7 @@ class IconSetTests(unittest.TestCase):
             text = profiles.resolved(name)
             fonts = re.findall(r'materialdesignicons-webfont\.ttf["\']\n    id: (\w+)\n    size: \d+\n    bpp: [24]\n    glyphs: (.*)\n', text)
             # Back's font carries the chevron and nothing else, written out by hand in the shared core; every other icon
-            # font carries the whole set. The home key is the Tessera mark (firmware 0.10.0+), a picture, not a glyph.
+            # font carries the whole set. The home key is the GoodLifeCrew lockup, a picture, not a glyph.
             self.assertEqual([font for font, _ in fonts], ['materialdesign_icons', 'materialdesign_icons_mini',
                                                            'materialdesign_icons_back', 'materialdesign_icons_status',
                                                            'materialdesign_icons_big', 'watch_icon'], name)

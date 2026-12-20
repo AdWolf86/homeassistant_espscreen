@@ -535,9 +535,10 @@ class EditorBar(unittest.TestCase):
             self.assertEqual((bar['name'], bar['text'], bar['icon'], bar['inset'], bar['dpi']),
                              (int(values['FONT_HEADLINE_SIZE']), int(values['FONT_SUBLABEL_BIG_SIZE']),
                               int(values['FONT_ICON_MINI_SIZE']), int(values['HEADER_INSET']), round(float(values['DISPLAY_DPI']))), look)
-            # The home key's Tessera mark (firmware 0.10.0+), sized as packages/core.yaml sizes tessera_mark_bar.
-            self.assertEqual(bar['mark'], round(int(values['FONT_ICON_HOME_SIZE']) * 17 / 24), look)
-            self.assertIn("resize: ${ ((FONT_ICON_HOME_SIZE | int) * 17 / 24) | round | int }x", (ROOT / "packages/core.yaml").read_text(), look)
+            # The GoodLifeCrew lockup's displayed width comes from the look, never from a square assumption.
+            self.assertEqual(bar['mark'], int(values['HEADER_HOME_MARK_W']), look)
+            self.assertLessEqual(int(values['HEADER_HOME_MARK_H']), int(values['FONT_HEADLINE_SIZE']), look)
+            self.assertIn("resize: ${HEADER_HOME_MARK_W}x${HEADER_HOME_MARK_H}", (ROOT / "packages/core.yaml").read_text(), look)
             self.assertEqual(bar['width'], int(values['PANEL_W' if int(values.get('ROTATION_LANDSCAPE', '0')) % 180 == 0 else 'PANEL_H']) - 2 * bar['inset'], look)
 
 if __name__ == '__main__':

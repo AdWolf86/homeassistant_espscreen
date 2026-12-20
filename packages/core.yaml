@@ -244,7 +244,7 @@ esphome:
           // label lends its margin and drawing order and stays hidden in runtime mode.
           runtime_tiles::header_text_font = id(sublabel_big)->get_lv_font();
           runtime_tiles::header_icon_font = id(materialdesign_icons_mini)->get_lv_font();
-          runtime_tiles::header_home_mark = id(tessera_mark_bar)->get_lv_image_dsc();
+          runtime_tiles::header_home_mark = id(glc_header_mark)->get_lv_image_dsc();
           runtime_tiles::header_back_font = id(materialdesign_icons_back)->get_lv_font();
           runtime_tiles::header_status_font = id(materialdesign_icons_status)->get_lv_font();
           // The battery the top bar can show (firmware 0.41.0, docs/BATTERY.md): the screen's own sensor of Home
@@ -1171,13 +1171,14 @@ image:
     type: RGB565
     transparency: alpha_channel
     resize: ${BRAND_MARK_SIZE}x${BRAND_MARK_SIZE}
-  # The home key at the far left of the top bar (firmware 0.10.0+): the same mark as tall as the house that stood there
-  # before, a house of Material Design Icons at FONT_ICON_HOME_SIZE (17 of its 24 units), about a kilobyte per board.
-  - id: tessera_mark_bar
-    file: "${FONT_DIR}/tessera-mark.png"
+  # The GoodLifeCrew lockup at the far left of the top bar. Its transparent pixels let the page show through, and
+  # theme::as_sign gives it the paper's ink on a glass of e-paper. The look fits its 1433 x 177 pixels to the title
+  # and the shorter canvas, never reserving a square or a band of its own.
+  - id: glc_header_mark
+    file: "${FONT_DIR}/glc-header.png"
     type: RGB565
     transparency: alpha_channel
-    resize: ${ ((FONT_ICON_HOME_SIZE | int) * 17 / 24) | round | int }x${ ((FONT_ICON_HOME_SIZE | int) * 17 / 24) | round | int }
+    resize: ${HEADER_HOME_MARK_W}x${HEADER_HOME_MARK_H}
 
 font:
   # The five text fonts (headline, watch_value, label, sublabel, sublabel_big) carry the same characters, the ones
@@ -1718,11 +1719,11 @@ font:
     bpp: ${FONT_ICON_BPP}
     glyphs: *tile_icons
 
-  # Back in the home key's place, as tall as the Tessera mark (tessera_mark_bar): chevron-left is 12 of the font's 24
-  # units tall, so a font of twice the mark's side draws it at the mark's height, without a runtime image-scaling buffer.
+  # Back in the home key's place, no taller than the title's capitals or the GoodLifeCrew mark: chevron-left is 12 of
+  # the font's 24 units tall, so a font of twice the mark's height draws it at that height without a scaling buffer.
   - file: "${FONT_DIR}/materialdesignicons-webfont.ttf"
     id: materialdesign_icons_back
-    size: ${ (((FONT_ICON_HOME_SIZE | int) * 17 / 24) | round | int) * 2 }
+    size: ${ (HEADER_HOME_MARK_H | int) * 2 }
     bpp: ${FONT_ICON_BPP}
     glyphs: ["\U000F0141"]
 
@@ -2626,8 +2627,8 @@ lvgl:
               - lambda: 'if (runtime_tiles::saver_on()) screen_standby::the().wake(millis());'
             on_click:
               - lambda: 'screen_standby::the().wake(millis());'
-              # A page that is one full tile switching something on or off switches with this push as well
-              # (firmware 0.2.65+, runtime_tiles::wake_tap); on every other page the first touch only wakes.
+              # Every page: the first touch only wakes, including one full-page switch. On a screensaver the same
+              # call consumes the click that follows the wake, so nothing beneath it acts (runtime_tiles::wake_tap).
               - lambda: 'runtime_tiles::wake_tap();'
 
     - id: touch_cal_page

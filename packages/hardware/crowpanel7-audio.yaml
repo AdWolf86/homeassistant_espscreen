@@ -1,0 +1,52 @@
+# ESP Screens - the CrowPanel Advance 7's speaker, PDM microphone and STC8H1K28 amplifier control.
+# PCB V1.3, V1.4 and V1.5 only, with the function selector at MIC & SPK (S1=0, S0=0). The speaker and the
+# SD card are exclusive on GPIO4/5/6: this package includes no SD support. Voice is the optional voice_assist plugin,
+# not a second assistant in the core; a board without this package gets no audio or assistant components.
+packages:
+  audio: !include ../features/audio.yaml
+  amplifier: !include ../features/audio-amplifier.yaml
+
+substitutions:
+  # The NS4168 takes I2S as it is and has no volume register, so the speaker uses ESPHome's software volume.
+  AUDIO_DOUT_PIN: GPIO4
+  AUDIO_DIN_PIN: GPIO20
+  AUDIO_DAC_DB_AT_0: "-49"
+  AUDIO_DAC_DB_AT_1: "0"
+  AUDIO_AMPLIFIER: board_speaker_amp
+  # A conservative first rate for an ESP32-S3 driving an RGB panel and LVGL. Measure listening during real use.
+  AUDIO_SAMPLE_RATE: "16000"
+
+# Two independent buses: no half-duplex switching and no playback-reference echo cancellation.
+i2s_audio:
+  - id: ts_speaker_bus
+    i2s_lrclk_pin: GPIO6
+    i2s_bclk_pin: GPIO5
+  # The PDM microphone's clock is its word-select pin. No BCLK or GPIO2 is needed by ESPHome's PDM input.
+  - id: ts_mic_bus
+    i2s_lrclk_pin: GPIO19
+
+# There is no audio DAC behind the NS4168; audio-player.yaml's volume range above is software only.
+speaker:
+  - id: !extend ts_speaker_out
+    audio_dac: !remove
+
+microphone:
+  - id: !extend ts_microphone
+    pdm: true
+
+switch:
+  # The amplifier is on the STC8H1K28 at 0x30, not on an ESP32 GPIO. It stays off in silence and follows playback.
+  # 248 enables it and 249 disables it. Verify startup silence, enable, disable and short sounds on the actual PCB.
+  - platform: template
+    id: board_speaker_amp
+    internal: true
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - lambda: |-
+          uint8_t command = 248;
+          id(touch_bus).write(0x30, &command, 1);
+    turn_off_action:
+      - lambda: |-
+          uint8_t command = 249;
+          id(touch_bus).write(0x30, &command, 1);

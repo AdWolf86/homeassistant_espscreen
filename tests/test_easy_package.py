@@ -7,7 +7,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'tools'))
+# The add-on first and the tools after it: both folders have an i18n.py, and the add-on's is the one core imports.
+sys.path.insert(0, str(ROOT / 'screen_manager/app'))
+sys.path.append(str(ROOT / 'tools'))
+import core  # noqa: E402
 import profiles  # noqa: E402
 
 BOARDS = {'cyd': 'checkout/cyd.yaml', 'guition': 'checkout/guition.yaml',
@@ -46,10 +49,10 @@ class PackageTests(unittest.TestCase):
             package = (ROOT / 'packages' / f'{board}.yaml').read_text()
             self.assertNotIn('!secret', package)
             self.assertNotIn('type: local', package)
-            self.assertIn('url: https://github.com/MaxGramser/homeassistant_espscreen.git', package)
-            # From main, unless the screen's own YAML names another branch (GITHUB_REF, the app's dev channel).
-            self.assertIn('GITHUB_REF: "main"', package)
-            self.assertIn('FONT_DIR: "https://raw.githubusercontent.com/MaxGramser/homeassistant_espscreen/${GITHUB_REF}/fonts"', package)
+            self.assertIn(f'url: {core.REPO}.git', package)
+            # From this checkout's branch, unless the screen's own YAML names another one (GITHUB_REF).
+            self.assertIn(f'GITHUB_REF: "{core.REF}"', package)
+            self.assertIn(f'FONT_DIR: "{core.REPO.replace("https://github.com", "https://raw.githubusercontent.com")}/${{GITHUB_REF}}/fonts"', package)
             # A checkout entry takes the fonts from the checkout's own fonts/.
             self.assertIn('FONT_DIR: "../fonts"', (ROOT / BOARDS[board]).read_text())
         # Every font a package names comes from that place, so a published screen and a checkout build the same letters.

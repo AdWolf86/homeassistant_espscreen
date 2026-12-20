@@ -924,7 +924,7 @@ button.insp-sec-head:hover h3 { color: var(--ink); }
 .strip-left.bare { min-width: 34px; }
 .bar-strip.wrap .strip-left { flex-basis: 100%; }
 .strip-title { overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
-.strip-home { font-size: 16px; flex: none; }
+.strip-home { height: 16px; width: auto; display: block; flex: none; }
 .strip-count { margin-left: auto; font-size: 11px; color: #5a5f66; }
 .strip-item.is-hidden { opacity: 0.5; }
 .strip-item.is-hidden[data-state="active"] { opacity: 1; }

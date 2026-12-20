@@ -263,9 +263,9 @@ class OnTheManager(unittest.TestCase):
         # names the board package, and that is what the save counts with (Manager.grid_of), so an offline Waveshare
         # still takes the layout its editor drew on three columns.
         ha = fake_ha(shape='unavailable', board='unavailable')
-        (Path(self.tmp) / 'hall.yaml').write_text('esphome:\n  name: hall\n  friendly_name: Hall screen\n'
-                                                 'packages:\n  display:\n    url: https://github.com/MaxGramser/homeassistant_espscreen\n'
-                                                 '    files: [packages/waveshare43.yaml]\n    ref: main\n'
+        (Path(self.tmp) / 'hall.yaml').write_text(f'esphome:\n  name: hall\n  friendly_name: Hall screen\n'
+                                                 f'packages:\n  display:\n    url: {core.REPO}\n'
+                                                 f'    files: [packages/waveshare43.yaml]\n    ref: {core.REF}\n'
                                                  'api:\n  encryption:\n    key: "Y2hlY2stYnVpbGQtcGxhY2Vob2xkZXIta2V5LTMyYnk="\n')
         import os
         before = os.environ.get('ESPHOME_CONFIG')
@@ -290,10 +290,10 @@ class OnTheManager(unittest.TestCase):
         # says nothing the editor draws one column of four and a save counts those cells. Placing a tile on the
         # ninth cell of the page it had lying down is refused, because standing up that cell is on another page.
         ha = fake_ha(shape='unavailable', board='unavailable')
-        (Path(self.tmp) / 'hall.yaml').write_text('substitutions:\n  LVGL_ROTATION: "90"\n'
-                                                  'esphome:\n  name: hall\n  friendly_name: Hall screen\n'
-                                                  'packages:\n  display:\n    url: https://github.com/MaxGramser/homeassistant_espscreen\n'
-                                                  '    files: [packages/waveshare43.yaml]\n    ref: main\n'
+        (Path(self.tmp) / 'hall.yaml').write_text(f'substitutions:\n  LVGL_ROTATION: "90"\n'
+                                                  f'esphome:\n  name: hall\n  friendly_name: Hall screen\n'
+                                                  f'packages:\n  display:\n    url: {core.REPO}\n'
+                                                  f'    files: [packages/waveshare43.yaml]\n    ref: {core.REF}\n'
                                                   'api:\n  encryption:\n    key: "Y2hlY2stYnVpbGQtcGxhY2Vob2xkZXIta2V5LTMyYnk="\n')
         import os
         before = os.environ.get('ESPHOME_CONFIG')

@@ -321,13 +321,13 @@ int main() {{
     def test_the_bar_is_the_looks_fonts_at_the_boards_density(self):
         # barMetricsFor scales the look's sizes by the density in the editor; the build works each board's own out in
         # packages/looks/ from DISPLAY_DPI (FONT_HEADLINE_SIZE, FONT_SUBLABEL_BIG_SIZE, FONT_ICON_MINI_SIZE, HEADER_INSET,
-        # and the Tessera mark at 17/24 of FONT_ICON_HOME_SIZE, as packages/core.yaml resizes it).
+        # and the GoodLifeCrew lockup's actual width, HEADER_HOME_MARK_W).
         values = {}
         for (key, board, shape), bar in zip(self.boards, self.ts['metrics']):
             v = values.setdefault(board, profiles.board_values(board))
             inset = int(v['HEADER_INSET'])
             wanted = {'name': int(v['FONT_HEADLINE_SIZE']), 'text': int(v['FONT_SUBLABEL_BIG_SIZE']), 'icon': int(v['FONT_ICON_MINI_SIZE']),
-                      'inset': inset, 'mark': round(int(v['FONT_ICON_HOME_SIZE']) * 17 / 24), 'width': shape['width'] - 2 * inset}
+                      'inset': inset, 'mark': int(v['HEADER_HOME_MARK_W']), 'width': shape['width'] - 2 * inset}
             self.assertEqual({k: bar[k] for k in wanted}, wanted, key)
 
     def test_the_gaps_are_header_bar_gaps(self):

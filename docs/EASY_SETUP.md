@@ -52,6 +52,7 @@ on those, and say how it goes.
 | Waveshare P4, 4 inch (experimental) | ESP32-P4-86-Panel-ETH-2RO, 720×720, ST7703 MIPI-DSI and GT911, ESP32-P4 ([details](WAVESHAREP4.md)) |
 | Guition, 4.3 inch | JC4880P443, 480×800, ST7701 MIPI-DSI and GT911, ESP32-P4 (pre-v3 and rev3) ([details](JC4880P443.md)) |
 | CrowPanel, 10.1 inch (experimental) | Elecrow CrowPanel Advanced 10.1 ESP32-P4 (DHE04310D, V1.1 or V1.2), 1024×600, EK79007 MIPI-DSI and GT911, pre-v3 ESP32-P4 ([details](CROWPANEL101.md)) |
+| CrowPanel, 7 inch (experimental) | Elecrow CrowPanel Advance 7 ESP32-S3 (DIS02170A, PCB V1.3, V1.4 or V1.5 only), 800×480, RGB and GT911 ([details](CROWPANEL7.md)) |
 | M5Stack Tab5, 5 inch (new) | Tab5, 1280×720, ST7121 or ST7123 MIPI-DSI and touch (New screen asks which), ESP32-P4 ([details](TAB5.md)) |
 
 Other screens with roughly the same name can have different pins. Use
@@ -270,7 +271,7 @@ colored icons, a room filter, and **Hide placed**. You can add one tile for ever
 48 on a CYD, a 4-inch Guition or the experimental Waveshare 4B and Waveshare P4 (firmware 0.2.62+; see below for older firmware).
 The screen preview shows their placement on the screen's own grid, lying down: two columns of three on a CYD, a 4-inch Guition,
 the Waveshare 4B, the Waveshare P4 or the Hosyond 4-inch, two by two on the Waveshare 3.5-inch and the 3.5-inch Guition, three by three on the Waveshare 4.3-inch and 5-inch,
-four by four on the [experimental Waveshare 7-inch](WAVESHARE7.md), the [experimental Waveshare 7B](WAVESHARE7B.md), the [experimental Sunton 7-inch](SUNTON8048S070.md) and the 7-inch Guition, and five by five on the
+four by four on the [experimental Waveshare 7-inch](WAVESHARE7.md), the [experimental Waveshare 7B](WAVESHARE7B.md), the [experimental Sunton 7-inch](SUNTON8048S070.md), the [experimental CrowPanel Advance 7-inch](CROWPANEL7.md) and the 7-inch Guition, and five by five on the
 10.1-inch Guition, either way up (firmware 0.18.0; five by four before, and a saved layout moves on by itself); up to
 eight pages and 64 tiles, or more on a board with PSRAM ([TILE_MEMORY.md](TILE_MEMORY.md)). That grid is where a screen
 starts: **Grid**, beside the pages, gives it other columns and rows, and on glass that is not square stands it up or lays it
@@ -386,9 +387,9 @@ then only swiping and *Go to page* tiles change the page, and the editor says wh
 that leaves out of reach.
 
 Every page carries a home button at the far left of the top bar (firmware 0.2.100+): one tap and the
-screen is back on its Home page, from wherever it stands. Since firmware 0.10.0 it is the Tessera logo
-in its own colours (a house before that). It stands on the baseline of the page title, the page title
-moves behind it with the same air between them as between the logo and the edge of the glass, and the
+screen is back on its Home page, from wherever it stands. It is the GoodLifeCrew lockup in its own colours (a house
+before firmware 0.10.0). It centres on the title's capitals, the page title moves behind it with the same air between
+them as between the logo and the edge of the glass, and the
 items on the right of the bar keep every pixel they had. **Show home button** in the **Screen settings** tab, and on
 the screen's own settings page, takes it away. Holding the logo for half a second (firmware 0.64.0+) sends the
 screen to standby at once, with its screensaver, also with **Auto standby** off, until a tap or Wake.
@@ -595,7 +596,7 @@ device in Home Assistant ([SETTINGS.md](SETTINGS.md)).
 | Swipe between pages | Native horizontal swipe, firmware 0.2.7+ | On for a screen set up with New screen, off for one set up before |
 | Page buttons | Off: no buttons under the tiles, the tiles take their room, firmware 0.2.69+ | On |
 | Loop pages | On: past the last page comes the first, and before the first the last. Off: the pages stop at their ends | On |
-| Show home button | The Tessera logo at the far left of the top bar; tapping it goes back to the Home page, firmware 0.2.100+; holding it half a second starts standby and its screensaver, firmware 0.64.0+ (a house before firmware 0.10.0) | On |
+| Show home button | The GoodLifeCrew lockup at the far left of the top bar; tapping it goes back to the Home page, firmware 0.2.100+; holding it half a second starts standby and its screensaver, firmware 0.64.0+ (a house before firmware 0.10.0) | On |
 | Rotation | 0° or 180°, and also 90° and 270° on a square screen; every board from firmware 0.2.80 | 0° |
 
 The Waveshare 4.3-inch, 5-inch and 7-inch have a backlight that is only on or off and no standby, so they show no
@@ -643,8 +644,8 @@ Night hours use the ESPHome device's timezone and the time from HA.
 Without a valid time, the screen uses the regular standby brightness; matching
 start and end times turn the night window off. At 0%, only the
 backlight turns off: this is not deep sleep and not a screensaver.
-The first tap wakes the screen without controlling a device, except on a page that is
-one full-page switch (firmware 0.2.65+): there the waking push also switches it.
+The first tap only wakes the screen, including on a page that is one full-page switch. A second tap controls what is
+then on the glass. Visible controls on an interactive screensaver keep their own deliberate actions.
 
 With firmware 0.2.49+ the screen owns its settings and keeps them in its preferences;
 an offline screen shows them as unknown in Tessera and takes no changes until it is back.

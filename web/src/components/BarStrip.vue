@@ -15,7 +15,7 @@ import type { HeaderItem } from "../types";
 import Icon from "./ui/Icon.vue";
 import UiContextMenu from "./ui/UiContextMenu.vue";
 import UiMenuItem from "./ui/UiMenuItem.vue";
-import TesseraMark from "./TesseraMark.vue";
+import glcHeaderUrl from "../assets/glc-header.png";
 import { useTopbarStore } from "../stores/topbar";
 
 const topbar = useTopbarStore();
@@ -48,7 +48,7 @@ const justAdded = (item: HeaderItem) => topbar.topbarAdded?.key === itemKey(item
   <TabsRoot :model-value="selected" activation-mode="automatic" @update:model-value="(value) => emit('select', String(value))">
     <TabsList class="bar-strip" :class="{ wrap, saver }" :aria-label="label || t('editor.topbar.title')">
       <TabsTrigger value="left" class="strip-slot strip-left" :class="{ bare: !title }" :title="leftTitle || t('editor.topbar.strip.left_title')">
-        <TesseraMark v-if="home" class="strip-home" />
+        <img v-if="home" class="strip-home" :src="glcHeaderUrl" alt="" aria-hidden="true" />
         <span class="strip-title">{{ title }}</span>
         <small v-if="wrap" class="strip-count">{{ t('editor.topbar.items', { used: items.length }, max) }}</small>
       </TabsTrigger>

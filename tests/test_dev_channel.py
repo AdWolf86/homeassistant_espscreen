@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'screen_manager/app'))
+sys.path.append(str(ROOT / 'tools'))
 import yaml  # noqa: E402
 import core  # noqa: E402
 from core import REPO, channel_of, installation_yaml, set_channel  # noqa: E402
@@ -48,8 +49,12 @@ wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
 '''
-ON_DEV = (SCREEN.replace('    ref: main   # the branch', '    ref: dev   # the branch')
-          .replace('substitutions:\n', 'substitutions:\n  GITHUB_REF: "dev"\n', 1))
+# dev is the package's default, so its ref line alone changes; main needs the GITHUB_REF line as well.
+ON_DEV = SCREEN.replace('    ref: main   # the branch', '    ref: dev   # the branch')
+# Moving back from main keeps the GITHUB_REF line it added, now with dev; a fresh YAML needs none.
+ON_DEV_EXPLICIT = ON_DEV.replace('substitutions:\n', 'substitutions:\n  GITHUB_REF: "dev"\n', 1)
+ON_MAIN = ON_DEV.replace('    ref: dev   # the branch', '    ref: main   # the branch') \
+    .replace('substitutions:\n', 'substitutions:\n  GITHUB_REF: "main"\n', 1)
 
 
 def load(text):
@@ -94,13 +99,13 @@ class Channel(unittest.TestCase):
 
     def test_a_new_screen_builds_from_the_channel(self):
         data = {'board': 'guition', 'name': 'hall', 'friendly_name': 'Hall'}
-        for channel, ref in ((None, 'main'), ('main', 'main'), ('dev', 'dev')):
+        for channel, ref in ((None, core.REF), ('main', 'main'), ('dev', 'dev')):
             with self.subTest(channel):
                 set_channel(channel)
                 screen = load(installation_yaml(data))
                 self.assertEqual(screen['packages']['display']['ref'], ref)
-                # The components and fonts follow; main is the package's own default and needs no line.
-                self.assertEqual(screen['substitutions'].get('GITHUB_REF'), 'dev' if ref == 'dev' else None)
+                # The components and fonts follow; the package's own default needs no line.
+                self.assertEqual(screen['substitutions'].get('GITHUB_REF'), None if ref == core.REF else ref)
 
     def test_every_published_entry_fetches_its_components_and_fonts_from_the_ref(self):
         for path in [*sorted((ROOT / 'packages').glob('*.yaml'))]:
@@ -108,10 +113,13 @@ class Channel(unittest.TestCase):
             if not isinstance(entry, dict) or 'external_components' not in entry:
                 continue
             with self.subTest(path.name):
-                self.assertEqual(entry['substitutions']['GITHUB_REF'], 'main')
+                # The entries the app ships build from the app's own repository and branch (core.REPO, core.REF).
+                self.assertEqual(entry['substitutions']['GITHUB_REF'], core.REF)
+                self.assertEqual({source['source']['url'] for source in entry['external_components']}, {f'{core.REPO}.git'})
                 self.assertEqual({source['source']['ref'] for source in entry['external_components']}, {'${GITHUB_REF}'})
                 if 'FONT_DIR' in entry['substitutions']:
-                    self.assertIn('/${GITHUB_REF}/fonts', entry['substitutions']['FONT_DIR'])
+                    raw = core.REPO.replace('https://github.com/', 'https://raw.githubusercontent.com/')
+                    self.assertEqual(entry['substitutions']['FONT_DIR'], f'{raw}/${{GITHUB_REF}}/fonts')
 
 
 class Branch(unittest.TestCase):
@@ -134,7 +142,7 @@ class Branch(unittest.TestCase):
         self.assertEqual(path.read_text(), ON_DEV)
         self.assertFalse(self.firmware.set_branch(path.name, 'dev'), 'nothing to do the second time')
         self.assertTrue(self.firmware.set_branch(path.name, 'main'))
-        self.assertEqual(path.read_text(), ON_DEV.replace('dev', 'main'))
+        self.assertEqual(path.read_text(), ON_MAIN)
         self.assertEqual(load(path.read_text()), load(SCREEN) | {'substitutions': {**load(SCREEN)['substitutions'], 'GITHUB_REF': 'main'}})
 
     def test_windows_line_ends_stay(self):
@@ -175,9 +183,10 @@ class Branch(unittest.TestCase):
             set_channel('main')
             asyncio.run(build())
             self.assertEqual(load(path.read_text())['packages']['display']['ref'], 'main')
+            self.assertEqual(load(path.read_text())['substitutions']['GITHUB_REF'], 'main')
             set_channel('dev')
             asyncio.run(build())
-            self.assertEqual(path.read_text(), ON_DEV)
+            self.assertEqual(path.read_text(), ON_DEV_EXPLICIT)
 
     def test_the_bridge_builds_from_the_channel(self):
         text = installation_yaml({'board': 'cyd', 'name': 'hall', 'friendly_name': 'Hall'})
@@ -186,7 +195,9 @@ class Branch(unittest.TestCase):
         self.firmware.set_branch(path.name, 'dev')
         bridge = load((Path(self.tmp.name) / self.firmware.bridge(path.name)).read_text())
         self.assertEqual(bridge['packages']['bridge']['ref'], 'dev')
-        self.assertEqual(bridge['substitutions']['GITHUB_REF'], 'dev')
+        # dev is the bridge package's own default, so the screen's YAML needs no line for it.
+        self.assertNotIn('GITHUB_REF', bridge.get('substitutions') or {})
+        self.assertEqual(load((ROOT / 'packages/bridge.yaml').read_text())['substitutions']['GITHUB_REF'], 'dev')
 
 
 class Release(unittest.TestCase):
@@ -209,14 +220,14 @@ class Release(unittest.TestCase):
 
     def test_the_stable_app_builds_from_its_own_tag(self):
         core.set_version('0.4.85')
-        for channel, ref in ((None, 'main'), ('main', 'screens-v0.4.85'), ('dev', 'dev')):
+        for channel, ref in ((None, core.REF), ('main', 'screens-v0.4.85'), ('dev', 'dev')):
             with self.subTest(channel):
                 set_channel(channel)
                 self.assertEqual(core.ref(), ref)
                 screen = load(installation_yaml({'board': 'guition', 'name': 'hall', 'friendly_name': 'Hall'}))
                 self.assertEqual(screen['packages']['display']['ref'], ref)
-                self.assertEqual(screen['substitutions'].get('GITHUB_REF'), None if ref == 'main' else ref)
-        # Without a version the Supervisor gave (or one that is no release number), the stable app stays on main.
+                self.assertEqual(screen['substitutions'].get('GITHUB_REF'), None if ref == core.REF else ref)
+        # Without a version the Supervisor gave (or one that is no release number), the channel's own branch stays.
         set_channel('main')
         for version in (None, '', 'dev', '0.4', '0.4.85b1'):
             with self.subTest(version):
@@ -241,7 +252,7 @@ class Release(unittest.TestCase):
         self.assertEqual(path.read_text(), on_tag.replace('0.4.85', '0.4.86'))
         # To the dev channel and back to a release.
         self.assertTrue(self.firmware.set_branch(path.name, 'dev'))
-        self.assertEqual(path.read_text(), ON_DEV)
+        self.assertEqual(path.read_text(), ON_DEV_EXPLICIT)
         self.assertTrue(self.firmware.set_branch(path.name, 'screens-v0.4.86'))
         self.assertEqual(path.read_text(), on_tag.replace('0.4.85', '0.4.86'))
 

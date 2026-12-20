@@ -159,7 +159,7 @@ class TheBoards(unittest.TestCase):
             self.assertNotIn('text_sensor', bridge, name)
 
 
-OLD = '''# Keep this file safe: it contains the unique keys for this screen.
+OLD = f'''# Keep this file safe: it contains the unique keys for this screen.
 substitutions:
   DEVICE_NAME: "kitchen"
   DEVICE_FRIENDLY_NAME: "Kitchen"
@@ -171,8 +171,8 @@ esphome:
 
 packages:
   display:
-    url: https://github.com/MaxGramser/homeassistant_espscreen
-    ref: main
+    url: {core.REPO}
+    ref: {core.REF}
     files: [packages/BOARD.yaml]
     refresh: 0s
   local_overrides: !include kitchen.local.yaml
@@ -248,7 +248,7 @@ class AScreenFromBefore(unittest.TestCase):
             'an old ota block': OLD.replace('BOARD', 'cyd').replace('  - platform: esphome\n    password: "kitchen-ota"\n', '  password: "kitchen-ota"\n'),
             'two of ours': OLD.replace('BOARD', 'cyd').replace('    password: "kitchen-ota"\n', '    password: "kitchen-ota"\n  - platform: esphome\n    port: 3233\n'),
             'platform not first': OLD.replace('BOARD', 'cyd').replace('  - platform: esphome\n    password: "kitchen-ota"\n', '  - password: "kitchen-ota"\n    platform: esphome\n'),
-            'not a screen of ours': OLD.replace('url: https://github.com/MaxGramser/homeassistant_espscreen', 'url: https://example.org/other').replace('BOARD', 'cyd'),
+            'not a screen of ours': OLD.replace(f'url: {core.REPO}', 'url: https://example.org/other').replace('BOARD', 'cyd'),
         }
         with tempfile.TemporaryDirectory() as tmp:
             firmware = Firmware(tmp, tmp)

@@ -40,6 +40,26 @@ class AudioVariants(unittest.TestCase):
         self.assertNotIn('esp_aec', generate_entries.components('cyd'))
         self.assertNotIn('es7210_extended', generate_entries.components('cyd'))
 
+    def test_crowpanel7_has_conservative_audio_but_no_assistant_by_default(self):
+        files = profiles.chain(profiles.BOARDS['crowpanel7'])
+        self.assertIn(ROOT / 'packages/hardware/crowpanel7-audio.yaml', files)
+        self.assertIn(ROOT / 'packages/features/audio.yaml', files)
+        self.assertIn(ROOT / 'packages/features/audio-amplifier.yaml', files)
+        for absent in ('audio-half-duplex.yaml', 'es7210/aec.yaml', 'esp_aec', 'sd-card.yaml', 'voice-assistant.yaml'):
+            self.assertNotIn(absent, '\n'.join(str(path) for path in files))
+        text = profiles.resolved('checkout/crowpanel7.yaml')
+        for wanted in ('i2s_lrclk_pin: GPIO6', 'i2s_bclk_pin: GPIO5', 'i2s_lrclk_pin: GPIO19',
+                       'i2s_din_pin: GPIO20', 'i2s_dout_pin: GPIO4', 'pdm: true', 'sample_rate: 16000'):
+            self.assertIn(wanted, text)
+        for command in ('uint8_t command = 248;', 'uint8_t command = 249;'):
+            self.assertIn(command, text)
+        self.assertNotIn('voice_assistant:', text)
+        self.assertNotIn('micro_wake_word:', text)
+        other = profiles.resolved('checkout/cyd.yaml')
+        self.assertNotIn('i2s_audio:', other)
+        self.assertNotIn('voice_assistant:', other)
+        self.assertNotIn('micro_wake_word:', other)
+
 
 if __name__ == '__main__':
     unittest.main()

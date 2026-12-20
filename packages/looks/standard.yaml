@@ -66,10 +66,16 @@ substitutions:
   # the bar keeps the tiles' margin from the glass, sides and top (firmware 0.14.0+), and the tiles start BAR_SPACE
   # below its band.
   HEADER_INSET: ${GRID_MARGIN}
-  # The bar's band (firmware 0.15.0+): the key, or the name's capitals centred on it with the tails of g, p, y and
-  # commas below them, whichever reaches lower. Roboto's capitals are 0.711 of the font size and its tails 0.21, so
-  # the band follows from the fonts and not from the title on the page (GitHub #90).
-  BAR_BAND: ${ [(((FONT_ICON_HOME_SIZE | int) * 17 / 24) | round | int), (((((FONT_ICON_HOME_SIZE | int) * 17 / 24) | round | int) + 0.711 * (FONT_HEADLINE_SIZE | int)) / 2 + 0.21 * (FONT_HEADLINE_SIZE | int)) | round(0, 'ceil') | int] | max }
+  # The GoodLifeCrew home mark: the old home key's height at most, never taller than the title's capitals, and no more
+  # than 45% of the shorter canvas so the same build leaves room for the title and status either way round. The PNG is
+  # 1433 x 177; ESPHome preserves that ratio when it renders the image for this board.
+  HEADER_HOME_MARK_LIMIT_W: ${ ((([PANEL_W | int, PANEL_H | int] | min) - 2 * (GRID_MARGIN | int)) * 45 / 100) | round | int }
+  HEADER_HOME_MARK_H: ${ [(((FONT_ICON_HOME_SIZE | int) * 17 / 24) | round | int), (0.711 * (FONT_HEADLINE_SIZE | int)) | int, ((HEADER_HOME_MARK_LIMIT_W | int) * 177 / 1433) | int] | min }
+  HEADER_HOME_MARK_W: ${ [HEADER_HOME_MARK_LIMIT_W | int, ((HEADER_HOME_MARK_H | int) * 1433 / 177) | round | int] | min }
+  # The bar's band (firmware 0.15.0+): the title's capitals at the top margin and the tails of g, p, y and commas
+  # below them. Roboto's capitals are 0.711 of the font size and its tails 0.21. The home mark and Back are centred
+  # on those capitals and never taller than them, so a hidden or wider mark reserves no vertical room of its own.
+  BAR_BAND: ${ (0.921 * (FONT_HEADLINE_SIZE | int)) | round(0, 'ceil') | int }
   # The room between the bar and the tiles: one row gap, but never less than 1.5 mm, so a small look keeps a
   # visible edge under the bar.
   BAR_SPACE: ${ [GRID_GAP_Y | int, ((DISPLAY_DPI | float) * 1.5 / 25.4) | round | int] | max }

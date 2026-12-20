@@ -259,24 +259,10 @@ inline void event(lv_event_t *event) {
       return;
   }
 }
-// The push that wakes a screen in standby only wakes it (dim_wake_overlay), with one exception (firmware 0.2.65+): on a
-// page that is one full tile which switches something on or off, the push also switches it, as a light switch on the
-// wall does in the dark. It is handed to the tile as its own tap, so it goes the way a tap on a lit screen goes (the
-// touch guard, the busy sheet, the new stand at once) and counts once. A push on the tile's slider or keys, the top bar
-// or the page bar only wakes, as does a flick. Called by both boards' dim_wake_overlay; true when it tapped the tile.
-inline bool wake_tap() {
-  // A touch on the screensaver only wakes: what it lay over was not on the glass to be aimed at (firmware 0.29.0+).
-  if (std::exchange(saver_woke, false)) return false;
-  auto &w = widgets[0];
-  if (!enabled || !fresh() || !w.tile || !w.full || w.index >= model.count || lv_obj_has_flag(w.tile, LV_OBJ_FLAG_HIDDEN)) return false;
-  const auto &t = model.tiles[w.index];
-  const auto route = tile_controls::tap_route(t, false);
-  if (t.builtin() || route.route != tile_controls::TapRoute::ACTION || route.service != t.domain() + ".toggle") return false;
-  lv_point_t point;
-  if (!finger_at(point) || lv_indev_search_obj(w.tile, &point) != w.tile) return false;
-  lv_obj_send_event(w.tile, LV_EVENT_SHORT_CLICKED, nullptr);
-  return true;
-}
+// The push that wakes a screen in standby only wakes it, even on a page that is one full tile which switches something
+// (dim_wake_overlay). A screensaver's own visible keys keep their deliberate actions; what lay under a screensaver was
+// not on the glass to be aimed at, so the click that follows its wake is consumed here too.
+inline void wake_tap() { saver_woke = false; }
 // The same guard for any local style: a page switch mostly hands a slot the colours it already has,
 }  // namespace runtime_tiles
 #endif  // RUNTIME_TILES_PARTS

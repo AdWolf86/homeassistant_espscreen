@@ -3502,7 +3502,7 @@ inline void render(lv_obj_t *room) {
 }
 
 // The page owns the header data; this adapter resolves navigation and settings.
-inline const void *header_home_mark = nullptr;  // the Tessera mark of the home key, an lv_image_dsc_t
+inline const void *header_home_mark = nullptr;  // the GoodLifeCrew lockup of the home key, an lv_image_dsc_t
 inline const lv_font_t *header_back_font = nullptr;
 inline const lv_font_t *header_status_font = nullptr;  // the Wi-Fi item's bars (firmware 0.38.0)
 SD_GLOBAL std::function<void()> back_home;

@@ -103,7 +103,7 @@ export const useTopbarStore = defineStore("topbar", () => {
     try { return doc.applyDocument(pages.replaceBar(document, doc.heldTo(grid), source, targets, whole)); }
     catch (error: any) { ui.toast(error.message); return false; }
   }
-  // The home key in the top bar of the mockup (app 0.2.122, firmware 0.2.100+), the Tessera mark since firmware 0.10.0: on
+  // The home key in the top bar of the mockup (app 0.2.122, firmware 0.2.100+), the GoodLifeCrew lockup: on
   // every page, as on the screen, unless the screen's Show home button is off. A screen whose value nobody can read right
   // now (offline) is drawn as set.
   const homeKeyShown = (page = doc.barPage) =>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // A setting that is on or off: what it is and the switch on the right. The label flips it; what it does, where that
 // isn't plain from the words, is a tooltip beside the label rather than another line of text. The `icon` slot takes a
-// picture that is not one of the editor's icons (the home key's Tessera mark).
+// picture that is not one of the editor's icons (the home key's GoodLifeCrew lockup).
 import { useId } from "vue";
 import type { IconName } from "../../model/ui-icons";
 import Icon from "./Icon.vue";

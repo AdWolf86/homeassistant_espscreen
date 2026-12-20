@@ -40,17 +40,24 @@ for a new panel from the nearest real board; its sizes come from the look (docs/
 ## One margin for the whole page
 
 Since firmware 0.14.0 the page keeps one margin all round. The top bar keeps `GRID_MARGIN` from the sides of the
-glass and from its top edge (measured to the home key, the bar's tallest ink), the cards keep it from the sides, and
-the page keys put the ink of their chevrons on it (`runtime_tiles::nav_align`). The page bar is the look's own
+glass and from its top edge (measured to the title's capitals, the bar's tallest ink), the cards keep it from the sides,
+and the page keys put the ink of their chevrons on it (`runtime_tiles::nav_align`). The page bar is the look's own
 height but never more than 7 mm, the least a finger needs (`ui::touch_min`).
 
-Since firmware 0.15.0 (GitHub #90) everything in the top bar shares the home key's middle line: the page's name by
-its capitals, the items on the right by their digits, and their icons and the analog dial by their own middle, all
-measured from the fonts on the screen (`page_header::Renderer`). The bar's band (`BAR_BAND`) is the key, or the name
-centred on it with the tails of g, p, y and commas below, whichever reaches lower; it follows from the font sizes,
-so it does not change from one page name or language to the next. The tiles start `BAR_SPACE` below that band: one
-row gap, but never less than 1.5 mm. `SCROLL_Y` is `GRID_MARGIN` + `BAR_BAND` + `BAR_SPACE`, and the screen's self
-test fails a page where the tail of a g in the name would reach the tile area.
+Everything in the top bar shares the title capitals' middle line: the items on the right by their digits, and their
+icons and the analog dial by their own middle, all measured from the fonts on the screen (`page_header::Renderer`).
+The bar's band (`BAR_BAND`) is those capitals at the margin with the tails of g, p, y and commas below them: 0.921 of
+the title's font size, rounded up. It follows from the font, so it does not change from one page name or language to
+the next. The tiles start `BAR_SPACE` below that band: one row gap, but never less than 1.5 mm. `SCROLL_Y` is
+`GRID_MARGIN` + `BAR_BAND` + `BAR_SPACE`, and the screen's self test fails a page where the tail of a g in the name
+would reach the tile area.
+
+The GoodLifeCrew lockup and Back centre on that same capital line and are never taller than it. The lockup keeps its
+1433:177 ratio, takes at most the old home key's height and the title capitals' height, and takes no more than 45% of
+the shorter canvas's width. It therefore leaves the title and status room in either orientation without a build for a
+new one, and a hidden Home button reserves neither horizontal nor vertical room. Back has a compact square slot of
+its own at the same height and shares the same band. The tile grid gets any excess through `SCROLL_Y` alone: for example, 37 becomes 34 on the CYD and 56
+becomes 53 on the Guition, while the configured rows and columns stay unchanged.
 
 The margin and the gaps keep their size in millimetres on every glass, but never take more pixels than the look
 gives them at its own density (16, 12 and 12 in the standard look, 9, 8 and 4 in the compact one). A denser glass

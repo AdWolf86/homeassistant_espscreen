@@ -95,34 +95,35 @@ export function agoText(then: number, now = Math.floor(Date.now() / 1000), local
 }
 
 // `inset` is the margin the board keeps from the edge of the glass: the bar starts there, and the home key keeps
-// the same distance to the page title (firmware 0.2.100+). `mark` is the home key's side, the Tessera mark
-// (firmware 0.10.0+): 17 of the 24 units of FONT_ICON_HOME_SIZE, the house that stood there before.
+// the same distance to the page title (firmware 0.2.100+). `mark` is the GoodLifeCrew lockup's displayed width;
+// its height never drives the title's band.
 export type BarMetrics = { width: number; name: number; text: number; icon: number; inset: number; mark: number };
 // The bar of each look at the look's own density, across the canvas it was drawn on (480 and 320 wide): the fonts of
 // the page title, the values and the icons (FONT_HEADLINE_SIZE, FONT_SUBLABEL_BIG_SIZE, FONT_ICON_MINI_SIZE) and the
 // margin from the glass (HEADER_INSET) of packages/looks/, which tests/test_header_bar.py keeps equal.
 export type Look = "standard" | "compact";
 export const LOOK_BARS: Record<Look, BarMetrics & { dpi: number }> = {
-  standard: { width: 448, name: 27, text: 21, icon: 26, inset: 16, mark: 24, dpi: 170 },
-  compact: { width: 302, name: 18, text: 14, icon: 18, inset: 9, mark: 18, dpi: 143 },
+  standard: { width: 448, name: 27, text: 21, icon: 26, inset: 16, mark: 154, dpi: 170 },
+  compact: { width: 302, name: 18, text: 14, icon: 18, inset: 9, mark: 97, dpi: 143 },
 };
-export type ShapeLike = { width: number; look?: string; dpi?: number; fonts?: { headline?: number; sublabel_big?: number; icon_mini?: number; icon_home?: number };
+export type ShapeLike = { width: number; look?: string; dpi?: number; fonts?: { headline?: number; sublabel_big?: number; icon_mini?: number; icon_home?: number; home_w?: number };
   spacing?: { margin: number } };
 // Python's round(), which ESPHome's substitutions round with: a half goes to the even neighbour.
 const roundHalfEven = (x: number) => { const f = Math.floor(x), d = x - f; return d > 0.5 || (d === 0.5 && f % 2 !== 0) ? f + 1 : f; };
 // The bar for a screen of this shape. A board's own sizes where the add-on gives them (boards.json): the
 // page title, the values and the icons in the fonts its build has (FONT_HEADLINE_SIZE, FONT_SUBLABEL_BIG_SIZE,
 // FONT_ICON_MINI_SIZE; a board may set one by hand), the margin of its tiles (HEADER_INSET is GRID_MARGIN, firmware
-// 0.14.0+) and the Tessera mark at 17 of the 24 units of FONT_ICON_HOME_SIZE (packages/core.yaml). Without them the
-// look's sizes scaled to the screen's density, the way the build scales them, across the screen's own width; the
-// margin scaled, but never more pixels than the look's own.
+// 0.14.0+) and the GoodLifeCrew lockup's width (HEADER_HOME_MARK_W). Without them the look's sizes scale to the
+// screen's density, the way the build scales them, across the screen's own width; the margin scales too, but never
+// takes more pixels than the look's own.
 export function barMetricsFor(shape: ShapeLike): BarMetrics {
   const base = LOOK_BARS[shape.look === "compact" || (!shape.look && shape.width < 400) ? "compact" : "standard"];
   const f = (shape.dpi && shape.dpi > 0 ? shape.dpi : base.dpi) / base.dpi;
   const px = (n: number) => Math.round(n * f), fonts = shape.fonts ?? {};
   const inset = shape.spacing?.margin ?? Math.min(px(base.inset), base.inset);
   return { width: shape.width - 2 * inset, name: fonts.headline ?? px(base.name), text: fonts.sublabel_big ?? px(base.text),
-           icon: fonts.icon_mini ?? px(base.icon), inset, mark: fonts.icon_home ? roundHalfEven((fonts.icon_home * 17) / 24) : px(base.mark) };
+           icon: fonts.icon_mini ?? px(base.icon), inset,
+           mark: fonts.home_w ?? (fonts.icon_home ? roundHalfEven((fonts.icon_home * 17 * 1433) / (24 * 177)) : px(base.mark)) };
 }
 export type ItemView = { icon?: string | null; text?: string; color?: string | null; shown: boolean; analog?: boolean; loading?: boolean };
 type Ink = { left: number; right: number; top: number; bottom: number; advance: number };
@@ -157,7 +158,7 @@ export function barGaps(cap: number) {
 }
 type BarPart = { index: number; shown: boolean; width: number; x?: number };
 // The items with their ink widths, where they stand, and which fall off (header_bar.h place). `home`: the bar has its home
-// key at the far left (firmware 0.2.100+, the Tessera mark since 0.10.0), with the same air between it and the name as
+// key at the far left (firmware 0.2.100+, the GoodLifeCrew lockup), with the same air between it and the name as
 // between it and the edge; the key takes the name's place and the name moves behind it, so the items have less room.
 export function barLayout(items: HeaderItem[], metrics: BarMetrics, nameText: string, viewOf: (item: HeaderItem) => ItemView, home = false) {
   const fonts = barFonts(metrics);

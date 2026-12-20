@@ -412,7 +412,7 @@ export type Screen = {
     board?: string;
     // Whether its board has the flash for icons of its own and for every icon at the large size (docs/ICONS.md).
     own_icons?: boolean;
-    fonts?: { watch_value?: number; sublabel_big?: number; sublabel?: number; icon_mini?: number; label?: number; headline?: number; icon_home?: number;
+    fonts?: { watch_value?: number; sublabel_big?: number; sublabel?: number; icon_mini?: number; label?: number; headline?: number; icon_home?: number; home_w?: number; home_h?: number;
       watch_icon?: number; setpoint?: number; icon?: number; large_title?: number };
     // The grid in glass pixels (boards.json); its heights (gap_y, top, page_bar) and a card's circle from app 0.4.74, a
     // card's corner and its icon's face (fonts.icon) from app 0.4.90.

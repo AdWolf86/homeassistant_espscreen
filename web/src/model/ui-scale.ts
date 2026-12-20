@@ -23,7 +23,7 @@ const spacingOf = (shape: Shape) => shape.spacing ?? (uiScale(shape).compact ? {
  * screen kept in the browser) gets the look's own, scaled to its density as the board files scale them. */
 export function frameOf(shape: Shape): Required<Spacing> {
   const s = spacingOf(shape), { compact, px } = uiScale(shape), dpi = shape.dpi || (compact ? 143 : 170);
-  return { ...s, gap_y: s.gap_y ?? Math.min(px(compact ? 6 : 12), compact ? 4 : 12), top: s.top ?? px(compact ? 37 : 56),
+  return { ...s, gap_y: s.gap_y ?? Math.min(px(compact ? 6 : 12), compact ? 4 : 12), top: s.top ?? px(compact ? 34 : 53),
     page_bar: s.page_bar ?? Math.min(px(compact ? 36 : 60), Math.round((dpi * 7) / 25.4)),
     radius: s.radius ?? px(compact ? 18 : 22) };
 }

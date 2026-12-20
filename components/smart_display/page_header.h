@@ -82,7 +82,7 @@ inline int digits_baseline(const lv_font_t *font, int middle2) {
 struct Surface {
   lv_obj_t *title, *clock_anchor, *grid, *hold_area;
   const lv_font_t *text_font, *icon_font;
-  // The home key's picture, the Tessera mark (an lv_image_dsc_t); without one the icon font's house stands there.
+  // The home key's picture, the GoodLifeCrew lockup (an lv_image_dsc_t); without one the icon font's house stands there.
   const void *home_mark;
   const lv_font_t *back_font = nullptr;
   // The Wi-Fi item's bars (firmware 0.38.0): a font of their own, so the tile icon fonts carry none of them.
@@ -128,9 +128,9 @@ class Renderer {
   std::array<HeaderSlot, header_bar::MAX_ITEMS> header_slots{};
   lv_point_precise_t header_points[4]{};
   int header_dial_key = -1;
-  // The home key at the far left of the top bar (firmware 0.2.100+): since firmware 0.10.0 the Tessera mark in its own
-  // colours, the way the logo in a website's header or the start button of a desktop takes you home. It is as tall
-  // as the house that stood there before (packages/core.yaml sizes it) and stands on the baseline of the page title.
+  // The home key at the far left of the top bar (firmware 0.2.100+): the GoodLifeCrew lockup in its own colours, the
+  // way the logo in a website's header or the start button of a desktop takes you home. It is centred on the title's
+  // capitals and never taller than them (packages/looks sizes it), so its width reserves no vertical room of its own.
   // It stands on every page and goes to the designated Home. With the bottom bar
   // hidden, a detail page replaces it with Back, independent of the Home setting.
   // `header_home_tap` is the area a finger gets, wider than the key; its action is supplied by the caller.
@@ -278,27 +278,30 @@ public:
     int width = std::max(0, page_w + static_cast<int>(lv_obj_get_style_x(time_label, LV_PART_MAIN)) - left);
     // The name's margin from the side of the glass, as the profile placed it before the key moved it along.
     if (header_name_owner != room_label) { header_name_owner = room_label; header_name_left = left; }
-    // The key's slot: the mark's picture, or the house of the icon font. Back takes the same slot, so the title and
-    // the finger's area stay where they are when a detail page swaps the key for a chevron.
+    // Home's width comes from the GoodLifeCrew picture, or the house of the icon font. Back has a compact square slot
+    // of its own instead of the wide lockup's room. Their heights position ink only: the title's capitals decide the
+    // band, whether a key is shown or not.
     int slot_w = 0, slot_h = 0;
+    const bool back = view.leading == Leading::back;
     lv_font_glyph_dsc_t house, cap;
-    if (header_home_mark) { slot_w = home_mark->header.w; slot_h = home_mark->header.h; }
-    else if (lv_font_get_glyph_dsc(header_icon_font, &house, HOME_GLYPH, 0)) { slot_w = house.box_w; slot_h = house.box_h; }
-    // The bar keeps one margin all round (firmware 0.14.0+): the top of the key's slot lies as far below the top of
-    // the glass as the name lies from its side. Since firmware 0.15.0 the name's capitals are centred on the slot
-    // (GitHub #90), so the name and the key share one middle line whatever the fonts, and the bar stays put when the
-    // key is switched off.
-    if (slot_h && lv_font_get_glyph_dsc(name_font, &cap, 'H', 0) && cap.box_h)
-      lv_obj_set_y(room_label, header_name_left + (slot_h + cap.box_h) / 2 + cap.ofs_y - (name_font->line_height - name_font->base_line));
+    if (header_home_mark) {
+      slot_h = home_mark->header.h;
+      slot_w = back ? slot_h : home_mark->header.w;  // Back is a compact key, not the wide lockup's empty half.
+    } else if (lv_font_get_glyph_dsc(header_icon_font, &house, HOME_GLYPH, 0)) { slot_w = house.box_w; slot_h = house.box_h; }
+    // The bar keeps one margin all round (firmware 0.14.0+). The title's capitals start at that margin, with their
+    // tails in the look's BAR_BAND below. Home and Back centre on the same capital line and are never taller than it.
+    const bool have_cap = lv_font_get_glyph_dsc(name_font, &cap, 'H', 0) && cap.box_h;
+    if (have_cap)
+      lv_obj_set_y(room_label, header_name_left + cap.box_h + cap.ofs_y - (name_font->line_height - name_font->base_line));
     int baseline = lv_obj_get_y(room_label) + (name_font->line_height - name_font->base_line);
     lv_obj_set_pos(header_root, 0, 0);
     lv_obj_set_size(header_root, page_w, baseline + name_font->line_height);
     lv_font_glyph_dsc_t zero, dial_glyph;
     if (!lv_font_get_glyph_dsc(header_text_font, &zero, '0', 0) || !zero.box_h) return;
-    // Every part of the bar shares the key's middle line (firmware 0.15.0+): the name's capitals, the items' digits,
-    // their icons and the dial. Twice the middle keeps the halves exact. Without a key, the digits' own middle on the
-    // name's line.
-    int middle2 = slot_h ? 2 * header_name_left + slot_h : 2 * (baseline - zero.ofs_y) - zero.box_h;
+    // Every part of the bar shares the capitals' middle line (firmware 0.15.0+): the items' digits, their icons and
+    // the dial. Twice the middle keeps the halves exact. Without a measurable capital, the key or digits are the guide.
+    int middle2 = have_cap ? 2 * header_name_left + cap.box_h
+                           : slot_h ? 2 * header_name_left + slot_h : 2 * (baseline - zero.ofs_y) - zero.box_h;
     // The items' words put their digits on that line; their baseline follows from the digits.
     const int item_baseline = digits_baseline(header_text_font, middle2);
     auto gaps = header_bar::gaps(zero.box_h);
@@ -343,31 +346,28 @@ public:
     // The name may already stand behind the key from the last draw: the room is measured from the profile's own margin.
     width = std::max(0, page_w + static_cast<int>(lv_obj_get_style_x(time_label, LV_PART_MAIN)) - left);
     bool home_on = false, mark_on = false;
-    const bool back = view.leading == Leading::back;
     const bool draw_mark = header_home_mark && !back;
     const uint32_t leading_glyph = back ? 0xF0141 : HOME_GLYPH;
     const lv_font_t *leading_font = back && surface.back_font ? surface.back_font : header_icon_font;
     lv_font_glyph_dsc_t leading{};
     if (view.leading != Leading::none && slot_w && slot_h &&
         (draw_mark || (lv_font_get_glyph_dsc(leading_font, &leading, leading_glyph, 0) && leading.box_w))) {
-      // The key fills its slot from the bar's top margin down; the name's capitals are centred on it.
-      const int ink_bottom = header_name_left + slot_h;
+      // The key's ink centres on the title's capitals. A hidden key changes no title or grid geometry.
       if (draw_mark) {
-        lv_obj_set_pos(header_home_mark, left, ink_bottom - slot_h);
+        lv_obj_set_pos(header_home_mark, left, (middle2 - slot_h) / 2);
         theme::as_sign(header_home_mark);  // a sign, in the look of now
         mark_on = true;
       } else {
-        const int ink_top = ink_bottom - leading.box_h;
+        const int ink_top = (middle2 - leading.box_h) / 2;
         // Its own font, or the bar's; without either LVGL draws the missing-glyph box.
         set_font(header_home_icon, leading_font);
         label(header_home_icon, tile_icon::utf8(leading_glyph));
-        // Back replaces Home inside the same slot. Keep the title and touch
-        // target fixed even though a chevron is naturally narrower than the mark.
+        // Centre Back in its own compact slot, as Home's lockup fills its wider one.
         lv_obj_set_pos(header_home_icon, left + (slot_w - leading.box_w) / 2 - leading.ofs_x,
                        ink_top - ((leading_font->line_height - leading_font->base_line) - leading.box_h - leading.ofs_y));
       }
-      // The finger gets the whole height of the bar and a little air either side of the key, so a tap near the
-      // key is a tap on it; the key itself is only a couple of dozen pixels.
+      // The finger gets the whole height of the bar and a little air either side of the key, so a tap near it lands
+      // on the key even when its ink is narrower than the slot.
       const int pad = gaps.item / 2;
       // The band above the tiles, which the board states as the grid's own y; without it the name's line.
       const int band = tile_grid && lv_obj_get_y(tile_grid) > 0 ? lv_obj_get_y(tile_grid) : baseline + name_font->line_height;

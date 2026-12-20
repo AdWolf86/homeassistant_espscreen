@@ -329,3 +329,13 @@ waveshare43c:
   status: experimental
   # The 4.3's glass with Waveshare's CH32V003 expander in place of the CH422G (website discussion 10): a 4.3C built
   # from the 4.3's board file starts with its touch chip in reset.
+
+crowpanel7:
+  file: crowpanel7.yaml
+  name: CrowPanel
+  model: Advance 7 ESP32-S3
+  status: experimental
+  # Elecrow's 800 x 480 Advance 7, PCB V1.3, V1.4 or V1.5 only (website wish 302). V1.0 and V1.2 use a different
+  # backlight/reset protocol and are not supported by this profile. No physical acceptance by the project yet.
+  # Audio extras; the voice_assist plugin is a separate opt-in. Other boards get no assistant package.
+  settings: [media_player, microphone, call_ringtone, do_not_disturb, call_voice_switching]

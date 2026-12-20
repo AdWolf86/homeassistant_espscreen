@@ -46,6 +46,7 @@
 - [GUITION_FACTORY_REFERENCE.md](GUITION_FACTORY_REFERENCE.md): the manufacturer's own demo on the 4848S040, as a
   reference for the panel's driving.
 - [CROWPANEL101.md](CROWPANEL101.md): the Elecrow CrowPanel Advanced, 10.1 inch, ESP32-P4.
+- [CROWPANEL7.md](CROWPANEL7.md): the Elecrow CrowPanel Advance, 7 inch, ESP32-S3, PCB V1.3 through V1.5.
 - [JC3248W535.md](JC3248W535.md): the Guition JC3248W535, 3.5 inch.
 - [JC4880P443.md](JC4880P443.md): the Guition JC4880P443, 4.3 inch, ESP32-P4.
 - [JC8048W550.md](JC8048W550.md): the Guition JC8048W550C_I, 5 inch.

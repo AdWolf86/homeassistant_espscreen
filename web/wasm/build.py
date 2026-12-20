@@ -33,7 +33,7 @@ objects.mkdir(exist_ok=True)
 
 
 def compile_c(path):
-    obj = objects / (str(path.relative_to(lvgl)).replace('/', '_') + '.o')
+    obj = objects / (path.relative_to(lvgl).as_posix().replace('/', '_') + '.o')
     if not obj.exists() or path.stat().st_mtime > obj.stat().st_mtime:
         run(['emcc', *flags, '-c', path, '-o', obj])
     return obj
@@ -74,7 +74,10 @@ for tier, name in toolchain.TIERS.items():
     # MAIN_MODULE=1: a main module that keeps every symbol, so a plugin's module finds LVGL, the plugin API and the C++
     # library in it, whatever it calls. The browser writes a plugin's module into the preview's own file system (FS) and
     # loads it from there (loadDynamicLibrary): the editor fetched the bytes itself, once for every preview on the page.
-    run(['em++', '-O2', *shared, *[obj for built_for, obj in made if built_for == tier], '-sWASM=1', '-sASSERTIONS=1',
+    # A response file keeps the link below Windows' command-line limit; emcc expands it on every platform.
+    response = objects / f'{tier}-objects.rsp'
+    response.write_text('\n'.join(path.as_posix() for path in [*shared, *[obj for built_for, obj in made if built_for == tier]]) + '\n')
+    run(['em++', '-O2', f'@{response}', '-sWASM=1', '-sASSERTIONS=1',
          '-sSTACK_SIZE=1048576', '-sALLOW_MEMORY_GROWTH=1', '-sMAIN_MODULE=1',
          '-sEXPORTED_FUNCTIONS=' + json.dumps(['_preview_' + export for export in EXPORTS]),
          '-sEXPORTED_RUNTIME_METHODS=["ccall","HEAPU8","loadDynamicLibrary","FS"]',
